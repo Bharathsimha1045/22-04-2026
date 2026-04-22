@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Interface Form</title>
+    <style>
+      body {
+        font-family: Arial;
+        margin: 0;
+        padding: 0;
+        background: white;
+      }
+      .container {
+        width: 90%;
+        max-width: 600px;
+        margin: auto;
+        padding: 20px;
+      }
+      .card {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        margin-top: 20px;
+      }
+      h2 {
+        text-align: center;
+      }
+      input {
+        width: 100%;
+        padding: 10px;
+        margin: 10px 0;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+      }
+      button {
+        width: 100%;
+        padding: 10px;
+        background: blue;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+      button:hover {
+        background: red;
+      }
+      #typingSection #resultSection{
+        margin-top: 50px;
+        display: none;
+      }
+      h3{
+        text-align: center;
+      }
+      #textDisplay {
+        background: white;
+        padding: 15px;
+        border-radius: 5px;
+        margin-bottom: 10px;
+      }
+      textarea {
+        width: 100%;
+        height: 100px;
+        padding: 10px;
+        border-radius: 5px;
+      }
+      .stats{
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="card">
+        <h2>Typing Test</h2>
+        <input type="text" id="name" placeholder="Enter Name" />
+        <input type="email" id="email" placeholder="Enter Email" />
+
+        <button onclick="startTest()">Start Exam</button>
+      </div>
+      <div id="typingSection" class="card">
+        <h3>Typing Test</h3>
+        <div id="textDisplay"></div>
+        <textarea id="userInput" placeholder="Start typing here.."></textarea>
+        <div class="stats">
+          <p>🕐Time: <span id="time">60</span>s</p>
+          <p>⚡WPM: <span id="wpm">0</span></p>
+          <p>🎯Accuracy: <span id="accuracy">0</span>%</p>
+          <p>❌Errors: <span id="errors">0</span></p>
+        </div>
+      </div>
+      <div class="card" id="resultSection">
+        <h2>Final Result</h2>
+        <p id="finalresult"></p>
+        <button onclick="restart()">Restart</button>
+      </div>
+    </div>
+
+    <script>
+      const bigText =
+        "Javascript is a powerful programming language used to build dynamic and interactive web applications. It allows developers  to create responsive user interfaces, handle events, and communicate with servers through APIS.";
+
+      let timer = 60;
+      let interval;
+      let started = false;
+
+      function startTest(){
+        const name = document.getElementById("name").value.trim();
+        const email = document.getElementById("email").value.trim();
+
+        if(!name || !email){
+            alert("Please fill all details");
+            return;
+        }
+
+        localStorage.setItem("user", JSON.stringify({name, email}));
+        document.getElementById("typingSection").style.display = "block";
+        document.getElementById("typingSection").scrollIntoView({behavior: "smooth"});
+        document.getElementById("textDisplay").innerText = bigText;
+
+        const input =document.getElementById("userInput");
+        input.disabled = false;
+        input.value = "";
+        input.focus();
+      }
+
+      document.getElementById("userInput").addEventListener("input", function() {
+
+        if (!started){
+            startTimer();
+            started = true;
+        }
+        const typed = this.value;
+
+        let correct = 0;
+        let errors = 0;
+
+        for(let i=0; i<typed.length; i++){
+            if(typed[i] === bigText[i]){
+                correct++;
+            }else{
+                errors++;
+            }
+        }
+
+        let accuracy =((correct / bigText.length) * 100).toFixed(2);
+
+        let wors = typed.length / 5;
+        let timeSpent = 60 - timer;
+        let wpm = timeSpent > 0 ? Math.round((words / timeSpent) * 60) : 0;
+
+        document.getElementById("accuracy").innerText = accuracy;
+        document.getElementById("wpm").innerText = wpm;
+        document.getElementById("errors").innerText = errors;
+      });
+
+      function startTimer(){
+        interval = setInterval(() => {
+            timer--;
+            document.getElementById("time").innerText = timer;
+
+            if (timer === 0){
+                clearInterval(interval);
+                endTest();
+            }
+        }, 1000);
+      }
+
+      function endTest(){
+        document.getElementById("typingSection").style.display = "none";
+        document.getElementById("resultSection").style.display = "block";
+
+        const user = JSON.parse(localStorage.getItem("user"));
+
+        const wpm = document.getElementById("wpm").innerText;
+        const accuracy = document.getElementById("accuracy").innerText;
+        const errors = document.getElementById("errors").innerText;
+
+        document.getElementById("finalResult").innerText = 'Name: ${user.name} | WPM: ${wpm} | Accuracy: ${accuracy}% | Errors:${errors}';
+
+      }
+       
+      function restart(){
+        location.reload();
+      }
+      
+    </script>
+  </body>
+</html>
